@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Coviu Design System 2.0Up — Design Tokens
+   Source: Figma Design System 2.0Up
+   ========================================================================== */
+
+:root {
+
+  /* ── Primary Colours (Coviu Teal) ─────────────────────────────────────── */
+  --color-primary-800: #0C4546;
+  --color-primary-700: #0F5A5A;
+  --color-primary-600: #1B7D7E;
+  --color-primary-500: #1BC2BD;
+  --color-primary-400: #62E4E0;
+
+  /* ── Secondary / Gray ─────────────────────────────────────────────────── */
+  --color-gray-600: #1E2429;
+  --color-gray-500: #364049;
+  --color-gray-400: #6A7081;
+  --color-gray-300: #AFB9C5;
+  --color-gray-200: #DDE5EE;
+  --color-gray-100: #F6F7FE;
+  --color-cream:    #F8F5F2;
+  --color-white:    #FFFFFF;
+
+  /* ── Semantic: Error ──────────────────────────────────────────────────── */
+  --color-error-500: #921009;
+  --color-error-400: #D51F15;
+  --color-error-300: #F99390;
+
+  /* ── Semantic: Warning ────────────────────────────────────────────────── */
+  --color-warning-500: #CB660C;
+  --color-warning-400: #F2994A;
+  --color-warning-300: #FEC188;
+
+  /* ── Semantic: Success ────────────────────────────────────────────────── */
+  --color-success-500: #1CA921;
+  --color-success-400: #61D865;
+  --color-success-300: #BEFAAF;
+
+  /* ── Informative: Blue ────────────────────────────────────────────────── */
+  --color-blue-500: #1C6EA9;
+  --color-blue-400: #50A2DD;
+  --color-blue-300: #98C8EB;
+
+  /* ── Informative: Purple ──────────────────────────────────────────────── */
+  --color-purple-500: #5A1CA9;
+  --color-purple-400: #8548D2;
+  --color-purple-300: #B797DF;
+
+  /* ── Informative: Dark ────────────────────────────────────────────────── */
+  --color-dark-500: #364049;
+  --color-dark-400: #6A7081;
+  --color-dark-300: #AFB9C5;
+
+  /* ── Gradients ────────────────────────────────────────────────────────── */
+  --gradient-teal: linear-gradient(to bottom, #1BC2BD, #1B7D7E);
+
+  /* ── Typography — Font Family ─────────────────────────────────────────── */
+  --font-family: 'Gibson', sans-serif;
+
+  /* ── Typography — Font Weights ────────────────────────────────────────── */
+  --font-weight-light:   300;
+  --font-weight-regular: 400;
+  --font-weight-medium:  500;
+
+  /* ── Typography — Font Sizes ──────────────────────────────────────────── */
+  --font-size-h1:         32px;
+  --font-size-h2:         24px;
+  --font-size-h3:         20px;
+  --font-size-h4:         18px;
+  --font-size-h5:         16px;
+  --font-size-body-intro: 18px;
+  --font-size-body:       16px;
+  --font-size-body-sm:    14px;
+  --font-size-body-sm-bold: 15px;
+  --font-size-body-xs:    12px;
+
+  /* ── Typography — Line Heights (all 120%) ─────────────────────────────── */
+  --line-height: 1.2;
+
+  /* ── Typography — Text Colour ─────────────────────────────────────────── */
+  --color-text:      #364049;  /* gray-500 */
+  --color-text-link: #1B7D7E;  /* primary-600 */
+}
+
+/* ==========================================================================
+   Typography Utility Classes
+   ========================================================================== */
+
+.h1 {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.h2 {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.h3 {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.h4 {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h4);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.h5 {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-h5);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.body-intro {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-body-intro);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.body {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-light);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.body-link {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+  color: var(--color-text-link);
+  text-decoration: underline;
+}
+
+.body-bold {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.body-small {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.body-small-bold {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-body-sm-bold);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.body-xs {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-body-xs);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}

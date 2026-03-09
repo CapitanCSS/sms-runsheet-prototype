@@ -1,0 +1,3236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMS Runsheet — Coviu</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* ── Reset ───────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Focus Visible Outline ───────────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--color-primary-600);
+      outline-offset: 2px;
+    }
+    body {
+      font-family: var(--font-family), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--color-gray-100);
+      color: var(--color-text);
+      min-height: 100vh;
+    }
+
+    /* ── Layout Shell ────────────────────────────────────────────────────── */
+    .app {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 64px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Top Navigation ──────────────────────────────────────────────────── */
+    .topnav {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      background: var(--color-white);
+      height: 64px;
+      z-index: 10;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .topnav-logo {
+      width: 119px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .topnav-logo svg { width: 79px; height: 20px; }
+    .topnav-breadcrumb {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+    .breadcrumb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #dce3ec;
+      border-radius: 4px;
+      padding: 4px 8px;
+      background: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--color-primary-600);
+    }
+    .breadcrumb-btn .material-icons { font-size: 12px; color: var(--color-primary-600); }
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .topnav-icon {
+      width: 93px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-left: 1px solid var(--color-gray-200);
+      background: var(--color-white);
+      cursor: pointer;
+      position: relative;
+    }
+    .topnav-icon:hover { background: var(--color-gray-100); }
+    .topnav-icon .material-icons { font-size: 24px; color: var(--color-primary-600); }
+    .notif-badge {
+      position: absolute;
+      top: 16px;
+      right: 30px;
+      width: 10px;
+      height: 10px;
+      background: var(--color-primary-600);
+      border-radius: 2px;
+    }
+    .topnav-profile {
+      width: 257px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      border: none;
+      border-left: 1px solid var(--color-gray-200);
+      background: var(--color-white);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .topnav-profile:hover { background: var(--color-gray-100); }
+    .profile-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #d9d9d9;
+      border: 3px solid var(--color-white);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--color-gray-400);
+      font-weight: 500;
+    }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name {
+      font-size: 16px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-500);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-role {
+      font-size: 14px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+    }
+    .topnav-profile .material-icons { font-size: 24px; color: var(--color-gray-500); }
+
+    /* ── Sidebar ─────────────────────────────────────────────────────────── */
+    .sidenav {
+      background: var(--color-gray-500);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .sidenav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 32px;
+      height: 64px;
+      color: var(--color-white);
+      font-size: 16px;
+      font-weight: var(--font-weight-regular);
+      cursor: pointer;
+      border-bottom: 1px solid var(--color-gray-100);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .sidenav-item:hover { background: rgba(255,255,255,0.05); }
+    .sidenav-item .material-icons { font-size: 24px; }
+    .sidenav-badge {
+      margin-left: auto;
+      background: #fdc088;
+      color: var(--color-gray-500);
+      font-size: 16px;
+      font-weight: var(--font-weight-regular);
+      padding: 2px 8px;
+      border-radius: 12px;
+      min-width: 30px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .sidenav-section {
+      border-bottom: 1px solid var(--color-gray-200);
+      padding: 16px 32px;
+      flex-shrink: 0;
+    }
+    .sidenav-section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-white);
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .sidenav-section-header .sidenav-badge { margin-left: auto; }
+    .sidenav-room {
+      color: var(--color-white);
+      font-size: 16px;
+      padding: 6px 0 6px 32px;
+    }
+    .sidenav-create-btn {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 6px 16px;
+      border: 1px solid var(--color-white);
+      border-radius: 68px;
+      background: none;
+      color: var(--color-white);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .sidenav-create-btn:hover { background: rgba(255,255,255,0.1); }
+    .sidenav-ai-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--color-white);
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-white);
+      flex-shrink: 0;
+    }
+    .sidenav-spacer { flex: 1; }
+
+    /* ── Main Content ────────────────────────────────────────────────────── */
+    .main {
+      padding: 32px 40px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Title Row */
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .page-title {
+      font-size: var(--font-size-h1);
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-500);
+    }
+    .title-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .title-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn-icon {
+      width: 56px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-gray-200);
+      border-radius: 68px;
+      background: var(--color-white);
+      cursor: pointer;
+      color: var(--color-primary-600);
+    }
+    .btn-icon:hover { background: var(--color-gray-100); }
+    .btn-icon .material-icons { font-size: 20px; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 6px 16px;
+      border: 1px solid var(--color-gray-200);
+      border-radius: 68px;
+      background: var(--color-white);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-primary-600);
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { background: var(--color-gray-100); }
+    .btn-secondary .material-icons { font-size: 24px; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 6px 24px;
+      border: none;
+      border-radius: 68px;
+      background: var(--color-primary-600);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-white);
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--color-primary-700); }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--color-gray-200);
+    }
+    .tab {
+      padding: 12px 24px;
+      font-size: 18px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+      background: var(--color-gray-100);
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab:hover { color: var(--color-primary-600); }
+    .tab.active {
+      color: var(--color-primary-600);
+      border-bottom-color: var(--color-primary-600);
+    }
+
+    /* Stats Cards */
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .stat-card {
+      background: var(--color-white);
+      border-radius: 8px;
+      padding: 16px 24px 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, opacity 0.15s ease;
+      position: relative;
+      flex: 1 1 140px;
+      min-width: 140px;
+      overflow: hidden;
+    }
+    .stat-card.is-selected:hover {
+      box-shadow:
+        0 2px 4px rgba(3,12,19,0.20),
+        0 1px 10px rgba(3,12,19,0.12),
+        0 4px 5px rgba(3,12,19,0.14);
+    }
+    .stat-card:focus-visible {
+      outline: 2px solid var(--color-primary-500);
+      outline-offset: 2px;
+    }
+    .stat-card.is-selected {
+      border: 1px solid transparent;
+      background-image: linear-gradient(#fff, #fff), radial-gradient(ellipse at top left, #1e7e7f 0%, #21d6cc 50%, #ffffff 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.10);
+    }
+    .stat-card:not(.is-selected) {
+      opacity: 0.45;
+    }
+    .stat-bar {
+      width: 8px;
+      align-self: stretch;
+      flex-shrink: 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .stat-bar--all      { background: #1bc2bd; }
+    .stat-bar--waiting  { background: #fdc088; }
+    .stat-bar--late     { background: #f99390; }
+    .stat-bar--hold     { background: #dde5ee; }
+    .stat-bar--seen     { background: #bdf9ae; }
+    .stat-bar--sched    { background: #1980c5; }
+    .stat-bar--upcoming { background: #a8d5f5; }
+    .stat-label {
+      font-size: 16px;
+      font-weight: 300;
+      color: #364049;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 6ch;
+    }
+    @media (min-width: 1100px) {
+      .stat-label { max-width: none; }
+    }
+    .stat-value {
+      font-size: 18px;
+      font-weight: 400;
+      color: #364049;
+    }
+
+    /* Custom Tooltips */
+    .stat-card[data-tooltip]::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-gray-600);
+      color: var(--color-white);
+      font-size: 13px;
+      font-weight: var(--font-weight-regular);
+      line-height: 1.4;
+      padding: 8px 12px;
+      border-radius: 6px;
+      white-space: normal;
+      width: max-content;
+      max-width: 260px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 100;
+    }
+    .stat-card[data-tooltip]::after {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--color-gray-600);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 100;
+    }
+    .stat-card[data-tooltip]:hover::before,
+    .stat-card[data-tooltip]:hover::after,
+    .stat-card[data-tooltip]:focus-visible::before,
+    .stat-card[data-tooltip]:focus-visible::after {
+      opacity: 1;
+    }
+
+    /* Available Tasks */
+    .tasks-bar {
+      background: var(--color-white);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .tasks-check {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .tasks-label {
+      font-size: 18px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+      white-space: nowrap;
+    }
+    .tasks-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--color-gray-200);
+    }
+    .tasks-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .task-tag {
+      height: 18px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-white);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .task-tag--teal   { background: var(--color-primary-500); }
+    .task-tag--teal:hover { background: var(--color-primary-600); }
+    .task-tag--orange  { background: #fdc088; }
+    .task-tag--orange:hover { background: #f5a85a; }
+    .task-tag--blue    { background: var(--color-blue-400); }
+    .task-tag--blue:hover { background: var(--color-blue-500); }
+    .task-tag { cursor: pointer; transition: background 0.15s ease; }
+    .task-tag--done {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* ── Task Manager Drawer ────────────────────────────────────────── */
+    .drawer-overlay {
+      position: fixed;
+      z-index: 900;
+      inset: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .drawer-overlay.is-open {
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      transition: background 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+    .drawer-overlay.is-open .drawer-backdrop {
+      background: rgba(0,0,0,0.3);
+    }
+    .drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 431px;
+      height: 100%;
+      background: #fff;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+      overflow-y: auto;
+    }
+    .drawer-overlay.is-open .drawer {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid #dde5ee;
+      flex-shrink: 0;
+      min-height: 72px;
+      box-sizing: border-box;
+    }
+    .drawer-header-title {
+      font-size: 18px;
+      font-weight: 400;
+      color: #1e2429;
+    }
+    .drawer-close {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: #364049;
+      border-radius: 4px;
+    }
+    .drawer-close:hover { background: #f6f7fe; }
+    .drawer-close .material-icons { font-size: 20px; }
+    .drawer-body {
+      padding: 24px;
+      flex: 1;
+      opacity: 0;
+      transform: translateX(30%);
+      transition: opacity 0.5s cubic-bezier(0.4, 0.0, 0.2, 1),
+                  transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+      transition-delay: 0ms;
+    }
+    .drawer-overlay.is-open .drawer-body {
+      opacity: 1;
+      transform: translateX(0);
+      transition-delay: 250ms;
+    }
+    .drawer-subtitle {
+      font-size: 16px;
+      font-weight: 300;
+      color: #6a7081;
+      margin-bottom: 24px;
+    }
+    .drawer-section {
+      margin-bottom: 24px;
+    }
+    .drawer-section-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .drawer-section-dot {
+      width: 8px;
+      height: 16px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .drawer-section-dot--blue { background: #50a2dd; }
+    .drawer-section-dot--orange { background: #fdc088; }
+    .drawer-section-name {
+      font-size: 16px;
+      font-weight: 300;
+      color: #000;
+    }
+    .drawer-task-card {
+      background: #f6f7fe;
+      border: 1px solid #dde5ee;
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .drawer-task-card:last-child { margin-bottom: 0; }
+    .drawer-task-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #364049;
+      margin-bottom: 8px;
+    }
+    .drawer-task-amount-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .drawer-task-amount-label {
+      font-size: 16px;
+      font-weight: 300;
+      color: #364049;
+    }
+    .drawer-task-amount-value {
+      font-size: 16px;
+      font-weight: 500;
+      color: #364049;
+    }
+    .drawer-task-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 26px;
+      border: none;
+      border-radius: 68px;
+      background: #1b7d7e;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .drawer-task-btn:hover { opacity: 0.9; }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background: var(--color-white);
+      border-radius: 4px;
+    }
+    .empty-state.is-visible {
+      display: flex;
+    }
+    .empty-state-illustration {
+      margin-bottom: 12px;
+    }
+    .empty-state-title {
+      font-size: 32px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-500);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .empty-state-description {
+      font-size: 18px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+      text-align: center;
+    }
+
+    /* Search */
+    .search-input {
+      width: 294px;
+      height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-gray-200);
+      border-radius: 2px;
+      background: var(--color-white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--color-gray-500);
+      background: transparent;
+    }
+    .search-input input::placeholder { color: #37414b; }
+    .search-input .material-icons { font-size: 24px; color: #37414b; }
+
+    /* Doctor Card */
+    .doctor-card {
+      background: var(--color-white);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .doctor-card--bordered { border: 1px solid var(--color-gray-200); }
+    .doctor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .doctor-header-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .doctor-name {
+      font-size: var(--font-size-h1);
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-500);
+    }
+    .doctor-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* ── Shared grid template ─────────────────────────────────────────── */
+    /*
+     * Column breakdown:
+     *   1. Status    : 118px  (5px color-bar + ~113px content)
+     *   2. Caller    : minmax(220px, 320px)  (name + phone)
+     *   3. Participants: 156px
+     *   4. Appointment : 1fr   (flexible, at least 200px)
+     *   5. Actions     : minmax(80px, max-content)  (holds both minimal & full variants)
+     *
+     * Both .col-headers and .caller-row share this template so columns line up.
+     */
+    :root {
+      --grid-cols: 118px minmax(220px, 320px) 156px minmax(200px, 1fr) 260px;
+    }
+
+    /* Column Headers */
+    .col-headers {
+      display: grid;
+      grid-template-columns: var(--grid-cols);
+      align-items: center;
+    }
+    .col-header {
+      font-size: 10px;
+      font-weight: var(--font-weight-regular);
+      color: #37414b;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    /* Indent the Status header to align with the text inside the status cell,
+       which starts after the 5px color bar. */
+    .col-header:first-child {
+      padding-left: 5px;
+    }
+    .col-header .material-icons { font-size: 16px; color: var(--color-gray-400); }
+    .col-header-actions {
+      display: flex;
+      gap: 14px;
+      justify-self: end;
+      padding-right: 16px;
+    }
+    .col-header-actions .material-icons { font-size: 20px; color: var(--color-primary-600); cursor: pointer; }
+
+    /* Caller Rows */
+    .caller-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .caller-row {
+      display: grid;
+      grid-template-columns: var(--grid-cols);
+      /* Use min-height so rows can never clip content, but default to 69px */
+      min-height: 69px;
+      border: 1px solid var(--color-gray-200);
+      border-radius: 4px;
+      /* Stretch all cells to the row's full height */
+      align-items: stretch;
+    }
+    .caller-row:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+    /* Status Cell */
+    .caller-status {
+      display: flex;
+      align-self: stretch;
+    }
+    .status-bar {
+      width: 5px;
+      flex-shrink: 0;
+      /* stretch to full cell height */
+      align-self: stretch;
+    }
+    .status-bar--late     { background: #d51f15; }
+    .status-bar--waiting  { background: #ca650b; }
+    .status-bar--sched    { background: #0b5383; }
+    .status-bar--upcoming { background: #38a7ff; }
+    .status-content {
+      flex: 1;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+    }
+    .status-content--late     { background: #f99390; }
+    .status-content--waiting  { background: #fdc088; }
+    .status-content--sched    { background: #1980c5; }
+    .status-content--upcoming { background: #a8d5f5; }
+    .status-label {
+      font-size: 14px;
+      font-weight: var(--font-weight-light);
+      color: var(--color-gray-500);
+      line-height: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 6ch;
+    }
+    @media (min-width: 1100px) {
+      .status-label { max-width: none; }
+    }
+    .status-label--light { color: var(--color-white); }
+    .status-label--dark  { color: #1e2429; }
+    .status-timer {
+      font-size: 16px;
+      font-weight: var(--font-weight-medium);
+      color: var(--color-gray-500);
+      line-height: 1.2;
+    }
+
+    /* Caller Details Cell */
+    .caller-details {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      background: var(--color-white);
+    }
+    .caller-name {
+      font-size: 18px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .caller-phone {
+      font-size: 18px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Participants Cell */
+    .caller-participants {
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--color-white);
+    }
+    .participant-count {
+      font-size: 18px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+    }
+    .participant-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--color-gray-300);
+      flex-shrink: 0;
+    }
+    .caller-participants .material-icons { font-size: 24px; color: var(--color-gray-400); }
+
+    /* Appointment Cell */
+    .caller-appointment {
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      background: var(--color-white);
+    }
+    .appointment-text {
+      font-size: 18px;
+      font-weight: var(--font-weight-regular);
+      color: var(--color-gray-400);
+      white-space: nowrap;
+    }
+
+    /* Actions Cell */
+    .caller-actions {
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--color-white);
+      white-space: nowrap;
+    }
+    .action-icons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .action-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-gray-200);
+      border-radius: 2px;
+      background: var(--color-white);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .action-btn:hover { background: var(--color-gray-100); }
+    .action-btn .material-icons { font-size: 20px; color: var(--color-primary-600); }
+    /* Separate the JOIN button from the icon group */
+    .caller-actions .btn-primary {
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+    .more-menu {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      color: var(--color-primary-600);
+      flex-shrink: 0;
+      margin-left: 8px;
+      border: none;
+      background: none;
+      padding: 0;
+      position: relative;
+    }
+    .more-menu .material-icons { font-size: 24px; }
+
+    /* Kebab wrapper & dropdown */
+    .kebab-wrapper {
+      position: relative;
+    }
+    .kebab-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 4px;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.10);
+      min-width: 180px;
+      z-index: 50;
+      padding: 4px 0;
+    }
+    .kebab-dropdown.is-open { display: block; }
+    .kebab-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 16px;
+      border: none;
+      background: none;
+      font-family: 'Gibson', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: #364049;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+    .kebab-dropdown-item:hover {
+      background: #f4f5f7;
+    }
+    .kebab-dropdown-item .material-icons {
+      font-size: 18px;
+      color: #6a7081;
+    }
+
+    /* Tab Content */
+    .tab-content { display: none; }
+    .tab-content.active { display: flex; flex-direction: column; gap: 24px; }
+    .phone-log-placeholder {
+      background: var(--color-white);
+      border-radius: 8px;
+      padding: 48px;
+      text-align: center;
+      color: var(--color-gray-400);
+      font-size: 18px;
+    }
+
+    /* ── iPad Portrait (max-width: 1024px) ───────────────────────────────── */
+    @media (max-width: 1024px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .sidenav {
+        display: none;
+      }
+      .topnav-icon--signal,
+      .topnav-icon--phone {
+        display: none;
+      }
+      .topnav-profile {
+        width: auto;
+      }
+      .profile-role {
+        display: none;
+      }
+      .title-row {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .title-right {
+        flex-wrap: wrap;
+      }
+      .doctor-name {
+        font-size: 24px;
+      }
+      :root {
+        --grid-cols: 100px minmax(180px, 280px) minmax(180px, 1fr) minmax(80px, max-content);
+      }
+      .caller-participants {
+        display: none;
+      }
+      .col-header:nth-child(3) {
+        display: none;
+      }
+      .main {
+        padding: 24px 20px;
+      }
+      .tasks-bar {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* ── iPad Mini / Small Tablet (max-width: 768px) ─────────────────────── */
+    @media (max-width: 768px) {
+      .topnav-icon {
+        width: 64px;
+      }
+      .topnav-profile {
+        width: auto;
+      }
+      .profile-name {
+        display: none;
+      }
+      .btn-secondary span:not(.material-icons) {
+        display: none;
+      }
+      :root {
+        --grid-cols: 90px minmax(150px, 1fr) minmax(60px, max-content);
+      }
+      .caller-appointment {
+        display: none;
+      }
+      .col-header:nth-child(4) {
+        display: none;
+      }
+    }
+
+    /* ── Run-Sheet Modal ───────────────────────────────────────────────────── */
+    .rs-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .rs-overlay.is-open {
+      display: flex;
+    }
+    .rs-modal {
+      width: 640px;
+      max-width: 95vw;
+      max-height: 90vh;
+      background: var(--color-white);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      box-shadow:
+        0 8px 10px rgba(0,0,0,0.20),
+        0 6px 30px rgba(0,0,0,0.12),
+        0 16px 24px rgba(0,0,0,0.14);
+    }
+
+    /* Header */
+    .rs-header {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #dde5ee;
+    }
+    .rs-header--noborder {
+      border-bottom: none;
+    }
+    .rs-header-title {
+      font-size: 20px;
+      font-weight: 400;
+      color: #364049;
+    }
+    .rs-close {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: #364049;
+      border-radius: 4px;
+    }
+    .rs-close:hover { background: var(--color-gray-100); }
+    .rs-close .material-icons { font-size: 24px; }
+
+    /* Body */
+    .rs-body {
+      padding: 32px 34px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Footer */
+    .rs-footer {
+      height: 86px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 32px 24px 32px;
+      flex-shrink: 0;
+      border-top: 1px solid #dde5ee;
+    }
+    .rs-footer-spacer { flex: 1; }
+    .rs-footer--center {
+      justify-content: center;
+    }
+    .rs-btn-text {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 68px;
+      background: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      color: #6a7081;
+      text-transform: uppercase;
+    }
+    .rs-btn-text:hover { background: var(--color-gray-100); }
+    .rs-btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      padding: 12px 24px;
+      border: 1px solid #dde5ee;
+      border-radius: 68px;
+      background: var(--color-white);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      color: #1b7d7e;
+    }
+    .rs-btn-outline:hover { background: var(--color-gray-100); }
+    .rs-btn-filled {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 68px;
+      background: #1b7d7e;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--color-white);
+    }
+    .rs-btn-filled:hover { opacity: 0.9; }
+
+    /* Step visibility */
+    .rs-step { display: none; }
+    .rs-step.is-active { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+
+    /* Stepper bar */
+    .rs-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 28px;
+    }
+    .rs-stepper-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100px;
+    }
+    .rs-stepper-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .rs-stepper-circle--active {
+      border: 2px solid #1bc2bd;
+      background: var(--color-white);
+      color: #1bc2bd;
+    }
+    .rs-stepper-circle--completed {
+      background: #1bc2bd;
+      color: var(--color-white);
+      border: 2px solid #1bc2bd;
+    }
+    .rs-stepper-circle--inactive {
+      border: 2px solid #afb9c5;
+      background: var(--color-white);
+      color: #afb9c5;
+    }
+    .rs-stepper-label {
+      font-size: 14px;
+      font-weight: 400;
+      text-align: center;
+    }
+    .rs-stepper-label--active { color: #364049; }
+    .rs-stepper-label--inactive { color: #afb9c5; }
+    .rs-stepper-line {
+      width: 80px;
+      height: 2px;
+      background: #1bc2bd;
+      margin-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    /* Section heading */
+    .rs-section-heading {
+      font-size: 18px;
+      font-weight: 400;
+      color: #364049;
+      margin-bottom: 16px;
+    }
+
+    /* Option cards */
+    .rs-options {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .rs-option-card {
+      flex: 1;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 4px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid #afb9c5;
+      background: var(--color-white);
+      box-sizing: border-box;
+      position: relative;
+    }
+    .rs-option-card.is-selected {
+      border-color: transparent;
+      background:
+        linear-gradient(#fff, #fff) padding-box,
+        linear-gradient(135deg, #1bc2bd 0%, #1b7d7e 50%, #0f595a 100%) border-box;
+      border: 2px solid transparent;
+      box-shadow:
+        0 1px 18px rgba(0,0,0,0.12);
+    }
+    .rs-option-card:hover:not(.is-selected) {
+      border-color: #6a7081;
+    }
+    .rs-option-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #364049;
+      line-height: 1.3;
+    }
+    .rs-option-desc {
+      font-size: 12px;
+      color: #6a7081;
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+    .rs-option-formats {
+      font-size: 11px;
+      color: #6a7081;
+      margin-top: 4px;
+    }
+
+    /* Date label */
+    .rs-date-label {
+      font-size: 16px;
+      font-weight: 300;
+      color: #364049;
+      margin-bottom: 8px;
+    }
+
+    /* Date pills */
+    .rs-date-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .rs-date-pill {
+      flex: 1;
+      height: 46px;
+      border-radius: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .rs-date-pill--active {
+      background: #0f595a;
+      border: 1px solid #1b7d7e;
+      color: var(--color-white);
+    }
+    .rs-date-pill--inactive {
+      background: var(--color-white);
+      border: 1px solid #dde5ee;
+      color: #364049;
+    }
+
+    /* Date input */
+    .rs-date-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 16px;
+      border: 1px solid #afb9c5;
+      border-radius: 4px;
+      background: var(--color-white);
+      font-family: inherit;
+      font-size: 14px;
+      color: #364049;
+      box-sizing: border-box;
+      margin-bottom: 20px;
+    }
+
+    /* Import fields */
+    .rs-import-fields { display: none; }
+    .rs-import-fields.is-visible { display: block; }
+    .rs-field-label {
+      font-size: 16px;
+      font-weight: 300;
+      color: #364049;
+      margin-bottom: 8px;
+    }
+    .rs-select {
+      width: 100%;
+      height: 51px;
+      padding: 0 16px;
+      border: 1px solid #afb9c5;
+      border-radius: 4px;
+      background: var(--color-white);
+      font-family: inherit;
+      font-size: 16px;
+      color: #6a7081;
+      margin-bottom: 16px;
+      appearance: auto;
+      box-sizing: border-box;
+    }
+    .rs-upload-area {
+      border: 1px dashed #afb9c5;
+      border-radius: 4px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      min-height: 98px;
+    }
+    .rs-upload-area:hover { border-color: var(--color-primary-500); }
+    .rs-upload-area .material-icons { font-size: 24px; color: #afb9c5; }
+    .rs-upload-text {
+      font-size: 13px;
+      color: #6a7081;
+      text-align: center;
+    }
+    .rs-upload-text strong {
+      color: #364049;
+      font-weight: 500;
+    }
+    .rs-upload-sub {
+      font-size: 11px;
+      color: #afb9c5;
+      text-align: center;
+    }
+
+    /* Custom checkboxes */
+    .rs-modal input[type="checkbox"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #afb9c5;
+      border-radius: 3px;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .rs-modal input[type="checkbox"]:checked {
+      background: #1bc2bd;
+      border-color: #1bc2bd;
+    }
+    .rs-modal input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 6px;
+      height: 10px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    /* Manual fields */
+    .rs-manual-fields { display: none; }
+    .rs-manual-fields.is-visible { display: block; }
+
+    /* Appointment accordion cards */
+    .rs-appt-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .rs-appt-card {
+      border: 1px solid #dde5ee;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .rs-appt-card-header {
+      background: var(--color-white);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+    }
+    .rs-appt-card.is-expanded .rs-appt-card-header {
+      border-bottom: 1px solid #dde5ee;
+    }
+    .rs-appt-card-header input[type="checkbox"] {
+      margin: 0;
+    }
+    .rs-appt-card-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #364049;
+      flex: 1;
+    }
+    .rs-appt-card-toggle .material-icons {
+      font-size: 20px;
+      color: #6a7081;
+      transition: transform 0.2s;
+    }
+    .rs-appt-card.is-expanded .rs-appt-card-toggle .material-icons {
+      transform: rotate(180deg);
+    }
+    .rs-appt-card-body {
+      display: none;
+      padding: 12px 16px 16px;
+      background: var(--color-white);
+    }
+    .rs-appt-card.is-expanded .rs-appt-card-body {
+      display: block;
+    }
+
+    /* Appointment table */
+    .rs-appt-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .rs-appt-table th {
+      font-size: 11px;
+      font-weight: 500;
+      color: #6a7081;
+      text-align: left;
+      padding: 0 4px 8px 4px;
+    }
+    .rs-appt-table td {
+      padding: 4px;
+      vertical-align: middle;
+    }
+    .rs-appt-table th:first-child { padding-left: 0; }
+    .rs-appt-table th:last-child { padding-right: 0; }
+    .rs-appt-table td:first-child { padding-left: 0; }
+    .rs-appt-table td:last-child { padding-right: 0; }
+    .rs-appt-table .col-name { width: 30%; }
+    .rs-appt-table .col-mobile { width: 42%; }
+    .rs-appt-table .col-time { width: 20%; }
+    .rs-appt-table .col-del { width: 8%; text-align: center; }
+    .rs-appt-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid #dde5ee;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #364049;
+      background: var(--color-white);
+      box-sizing: border-box;
+    }
+    .rs-appt-phone-group {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .rs-appt-phone-prefix {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid #dde5ee;
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+      background: var(--color-white);
+      font-size: 12px;
+      color: #364049;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rs-appt-phone-prefix .flag-icon {
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .rs-appt-phone-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid #dde5ee;
+      border-radius: 0 4px 4px 0;
+      font-family: inherit;
+      font-size: 13px;
+      color: #364049;
+      background: var(--color-white);
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    .rs-appt-time-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 4px;
+      border: 1px solid #dde5ee;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #364049;
+      background: var(--color-white);
+      box-sizing: border-box;
+      appearance: auto;
+    }
+    .rs-appt-del-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #6a7081;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rs-appt-del-btn:hover { color: #e74c3c; }
+    .rs-appt-del-btn .material-icons { font-size: 18px; }
+    .rs-add-patient {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: #1b7d7e;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 10px 0;
+      width: 100%;
+      letter-spacing: 0.3px;
+    }
+    .rs-add-patient:hover { text-decoration: underline; }
+    .rs-add-patient .material-icons { font-size: 16px; }
+
+    /* Import status text */
+    .rs-import-status {
+      margin-bottom: 20px;
+    }
+    .rs-import-status-line {
+      font-size: 14px;
+      color: #364049;
+      line-height: 1.8;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .rs-import-status-line .status-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Confirmation step */
+    .rs-confirm-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 32px 24px;
+    }
+    .rs-confirm-check {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: #1bc2bd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .rs-confirm-check .material-icons { font-size: 48px; color: var(--color-white); }
+    .rs-confirm-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #364049;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .rs-confirm-desc {
+      font-size: 14px;
+      font-weight: 400;
+      color: #6a7081;
+      text-align: center;
+      max-width: 380px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* Warning alert */
+    .rs-warning-alert {
+      width: 100%;
+      background: #fde8cc;
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+    .rs-warning-alert .material-icons { font-size: 20px; color: #e6a431; flex-shrink: 0; margin-top: 1px; }
+    .rs-warning-alert-text {
+      font-size: 13px;
+      color: #364049;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    /* Status preview box */
+    .rs-status-preview {
+      width: 100%;
+      border: 1px solid #dde5ee;
+      border-radius: 8px;
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rs-preview-card {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60px;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+    .rs-preview-card--late {
+      background: #f8d7da;
+      color: #c0392b;
+    }
+    .rs-preview-card--late .rs-preview-time {
+      font-size: 16px;
+      font-weight: 700;
+      color: #c0392b;
+    }
+    .rs-preview-card--upcoming {
+      background: #d4f5f4;
+      color: #1b7d7e;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ── Top Navigation ────────────────────────────────────────────── -->
+    <header class="topnav" role="banner">
+      <div class="topnav-logo" aria-label="Coviu home">
+        <svg viewBox="0 0 79 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M25.4326 0C31.3727 0 35.4355 4.26557 35.4355 9.74108C35.451 15.3294 31.3675 19.7077 25.4326 19.7077C19.4977 19.7077 15.4297 15.3294 15.4297 9.73083C15.4297 4.26557 19.508 0 25.4326 0ZM25.4326 15.437C28.4566 15.437 30.5755 12.9813 30.5755 9.73083C30.5755 6.60855 28.4361 4.26557 25.4326 4.26557C22.4292 4.26557 20.2897 6.61368 20.2897 9.73083C20.2691 12.9813 22.4086 15.437 25.4326 15.437Z" fill="#1B7D7E"/>
+          <path d="M14.0041 14.1669C12.9056 14.9493 11.5993 15.3897 10.2498 15.4332C6.55719 15.4332 4.8446 12.5263 4.8446 9.70138C4.8446 6.95337 6.42347 4.26175 10.2498 4.26175C11.5072 4.31097 12.7302 4.68575 13.7984 5.34865C13.8601 5.38967 13.9218 5.4153 13.9887 5.45119C14.577 4.18793 15.4456 3.07488 16.5293 2.19562C16.4228 2.05617 16.2963 1.93364 16.1538 1.83161C14.3451 0.619104 12.2082 -0.0140663 10.0286 0.016695C4.11431 0.016695 0 4.28226 0 9.82955C0 15.4691 3.87774 19.7193 10.0286 19.7193C12.399 19.7352 14.7082 18.9692 16.5961 17.5404C15.4842 16.6283 14.5976 15.4742 14.0041 14.1669Z" fill="#1B7D7E"/>
+          <path d="M73.6395 14.7925C74.4521 13.8082 74.4829 12.4752 74.4829 11.4293V3.0776C74.4829 2.26756 74.4829 1.71385 74.8326 1.25243C75.1824 0.791013 75.7635 0.585938 76.7509 0.585938C77.7384 0.585938 78.3247 0.791013 78.6487 1.25243C78.9727 1.71385 78.9984 2.27781 78.9984 3.0776V11.1986C78.9984 13.1673 78.9984 15.4283 77.3424 17.3509C76.0926 18.8018 74.0561 19.8476 70.564 19.8476C67.072 19.8476 65.0714 18.7761 63.8474 17.3509C62.1914 15.4026 62.1914 13.2237 62.1914 11.1678V3.0776C62.1914 2.26756 62.1914 1.71385 62.5411 1.25243C62.8908 0.791013 63.4977 0.585938 64.4851 0.585938C65.4726 0.585938 66.0846 0.785886 66.4343 1.25243C66.784 1.71898 66.784 2.27781 66.784 3.0776V11.4293C66.784 12.4547 66.784 13.8082 67.5966 14.7925C68.2086 15.5206 69.196 15.9512 70.6515 15.9512C72.1069 15.9512 73.0275 15.5154 73.6395 14.7925Z" fill="#1BC2BD"/>
+          <path d="M48.7951 3.14151C49.349 1.8239 50.4917 0.8421 51.8808 0.490909C54.2414 -0.231982 57.2705 -0.0217795 59.1786 0.270453C60.6494 0.490909 60.3871 1.424 59.1786 1.424C54.9562 1.424 53.6191 2.79288 52.8014 4.42323C51.9837 6.05358 47.2779 17.5224 47.2779 17.5224C46.6196 19.0964 46.1773 19.8654 44.331 19.8654C42.3047 19.8654 41.8882 18.9733 41.2916 17.5481L35.4287 3.19278C35.205 2.75955 35.0733 2.28481 35.043 1.79826C35.043 0.772888 35.8453 0.260199 37.3367 0.260199C39.2087 0.260199 39.7487 1.0036 40.3453 2.57755L44.2487 14.1592L48.7951 3.14151Z" fill="#1BC2BD"/>
+          <path d="M59.6233 17.4258C59.6233 18.2615 59.6233 18.8306 59.2633 19.3125C58.9033 19.7945 58.2759 19.9995 57.2576 19.9995C56.2393 19.9995 55.6067 19.7893 55.2467 19.3125C54.8867 18.8357 54.8867 18.2872 54.8867 17.4258V6.31076C54.8867 5.47508 54.8867 4.90599 55.2467 4.42919C55.6067 3.95239 56.2393 3.74219 57.2576 3.74219C58.2759 3.74219 58.9033 3.95239 59.2633 4.42919C59.6233 4.90599 59.6233 5.45457 59.6233 6.31076V17.4258Z" fill="#1BC2BD"/>
+        </svg>
+      </div>
+      <div class="topnav-breadcrumb">
+        <button class="breadcrumb-btn">
+          Cardiology acme
+          <span class="material-icons" aria-hidden="true">arrow_drop_down</span>
+        </button>
+      </div>
+      <div class="topnav-right">
+        <button class="topnav-icon" aria-label="Help"><span class="material-icons" aria-hidden="true">help_outline</span></button>
+        <button class="topnav-icon" aria-label="Notifications">
+          <span class="material-icons" aria-hidden="true">notifications</span>
+          <span class="notif-badge"></span>
+        </button>
+        <button class="topnav-icon topnav-icon--signal" aria-label="Signal strength"><span class="material-icons" aria-hidden="true">signal_cellular_alt</span></button>
+        <button class="topnav-icon topnav-icon--phone" aria-label="Phone"><span class="material-icons" aria-hidden="true">call</span></button>
+        <button class="topnav-profile" aria-label="User menu for Juliet Burke">
+          <div class="profile-avatar" aria-hidden="true">JB</div>
+          <div class="profile-info">
+            <div class="profile-name">Juliet Burke</div>
+            <div class="profile-role">Team admin</div>
+          </div>
+          <span class="material-icons" aria-hidden="true">arrow_drop_down</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Sidebar ───────────────────────────────────────────────────── -->
+    <nav class="sidenav" aria-label="Main navigation">
+      <div class="sidenav-item">
+        <span class="material-icons" aria-hidden="true">event_seat</span>
+        Clinic
+        <span class="sidenav-badge" role="status" aria-label="3 clinic notifications">3</span>
+      </div>
+      <div class="sidenav-section">
+        <div class="sidenav-section-header">
+          Reception
+          <span class="sidenav-badge" role="status" aria-label="3 reception notifications">3</span>
+        </div>
+        <div class="sidenav-room">Dr. Jack Shephard</div>
+        <div class="sidenav-room">Dr. Doogie Howser</div>
+        <div class="sidenav-room">Dr. Michaela Quinn</div>
+        <button class="sidenav-create-btn">CREATE A NEW ROOM</button>
+      </div>
+      <div class="sidenav-item">
+        <span class="sidenav-ai-icon" aria-hidden="true">AI</span>
+        AI Notes
+      </div>
+      <div class="sidenav-item">
+        <span class="material-icons" aria-hidden="true">collections_bookmark</span>
+        Data collection
+      </div>
+      <div class="sidenav-item">
+        <span class="material-icons" aria-hidden="true">wysiwyg</span>
+        Apps
+      </div>
+      <div class="sidenav-item">
+        <span class="material-icons" aria-hidden="true">wysiwyg</span>
+        Customizable fonts
+      </div>
+      <div class="sidenav-spacer"></div>
+      <div class="sidenav-item">
+        <span class="material-icons" aria-hidden="true">settings</span>
+        Configure
+      </div>
+    </nav>
+
+    <!-- ── Main Content ──────────────────────────────────────────────── -->
+    <main class="main" aria-label="Main content">
+      <!-- Title Row -->
+      <div class="title-row">
+        <div class="title-left">
+          <h1 class="page-title">Reception</h1>
+          <div class="title-actions">
+            <button class="btn-icon" aria-label="Duplicate"><span class="material-icons" aria-hidden="true">content_copy</span></button>
+            <button class="btn-icon" aria-label="Edit"><span class="material-icons" aria-hidden="true">edit</span></button>
+            <button class="btn-icon" aria-label="Add person"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+          </div>
+        </div>
+        <div class="title-right">
+          <button class="btn-secondary">
+            <span class="material-icons" aria-hidden="true">video_call</span>
+            New VIDEO CALL
+            <span class="material-icons" aria-hidden="true">arrow_drop_down</span>
+          </button>
+          <button class="btn-secondary">
+            <span class="material-icons" aria-hidden="true">call</span>
+            New PHONE CALL
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-bar" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-waiting" data-tab="waiting">Waiting area</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-phonelog" data-tab="phonelog">Phone call log</button>
+      </div>
+
+      <!-- Tab: Waiting Area -->
+      <div class="tab-content active" id="tab-waiting" role="tabpanel" aria-label="Waiting area">
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card is-selected" tabindex="0" role="button" data-filter="all" aria-pressed="true" data-tooltip="All the callers in your waiting area">
+            <div class="stat-bar stat-bar--all"></div>
+            <div>
+              <div class="stat-label">All Callers</div>
+              <div class="stat-value">10</div>
+            </div>
+          </div>
+          <div class="stat-card is-selected" tabindex="0" role="button" data-filter="waiting" aria-pressed="true" data-tooltip="Callers waiting in your waiting area">
+            <div class="stat-bar stat-bar--waiting"></div>
+            <div>
+              <div class="stat-label">Waiting</div>
+              <div class="stat-value">6</div>
+            </div>
+          </div>
+          <div class="stat-card is-selected" tabindex="0" role="button" data-filter="late" aria-pressed="true" data-tooltip="Callers running late in your waiting area. Triggered at least 1 min past start time in runsheet.">
+            <div class="stat-bar stat-bar--late"></div>
+            <div>
+              <div class="stat-label">Late</div>
+              <div class="stat-value">1</div>
+            </div>
+          </div>
+          <div class="stat-card is-selected" tabindex="0" role="button" data-filter="hold" aria-pressed="true" data-tooltip="Triggered when host leaves a call, but guest is still waiting. OR transfer is in progress.">
+            <div class="stat-bar stat-bar--hold"></div>
+            <div>
+              <div class="stat-label">On hold</div>
+              <div class="stat-value">0</div>
+            </div>
+          </div>
+          <div class="stat-card is-selected" tabindex="0" role="button" data-filter="seen" aria-pressed="true" data-tooltip="Callers in a consultation">
+            <div class="stat-bar stat-bar--seen"></div>
+            <div>
+              <div class="stat-label">Being Seen</div>
+              <div class="stat-value">0</div>
+            </div>
+          </div>
+          <div class="stat-card is-selected" tabindex="0" role="button" data-filter="sched" aria-pressed="true" data-tooltip="Callers scheduled in your waiting area. Indicates that an automated SMS will be sent soon.">
+            <div class="stat-bar stat-bar--sched"></div>
+            <div>
+              <div class="stat-label">Scheduled</div>
+              <div class="stat-value">2</div>
+            </div>
+          </div>
+          <div class="stat-card is-selected" tabindex="0" role="button" data-filter="upcoming" aria-pressed="true" data-tooltip="Upcoming callers. SMS has been sent 10 minutes before start time.">
+            <div class="stat-bar stat-bar--upcoming"></div>
+            <div>
+              <div class="stat-label">Upcoming</div>
+              <div class="stat-value">1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Tasks -->
+        <div class="tasks-bar">
+          <svg class="tasks-check" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.6644 21C11.481 21 11.331 20.9333 11.2144 20.8C11.0977 20.6667 11.056 20.5083 11.0894 20.325L11.9894 14H8.48937C8.23937 14 8.08504 13.9333 8.02637 13.8C7.96837 13.6667 8.00604 13.4833 8.13937 13.25L13.8394 3.275C13.8727 3.19167 13.9394 3.125 14.0394 3.075C14.1394 3.025 14.231 3 14.3144 3C14.4977 3 14.6477 3.06667 14.7644 3.2C14.881 3.33333 14.9227 3.49167 14.8894 3.675L13.9894 10H17.4894C17.7394 10 17.8934 10.0667 17.9514 10.2C18.01 10.3333 17.9727 10.5167 17.8394 10.75L12.1394 20.725C12.106 20.8083 12.0394 20.875 11.9394 20.925C11.8394 20.975 11.7477 21 11.6644 21Z" fill="#1BC2BD"/></svg>
+          <span class="tasks-label">Available Tasks</span>
+          <div class="tasks-divider"></div>
+          <div class="tasks-tags">
+            <span class="task-tag task-tag--teal">PREPARE RUN-SHEET</span>
+            <span class="task-tag task-tag--orange">PROCESS PAYMENTS 3</span>
+            <span class="task-tag task-tag--blue">SET FOLLOW UP</span>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-input">
+          <input type="text" placeholder="Search" aria-label="Search callers">
+          <span class="material-icons" aria-hidden="true">search</span>
+        </div>
+
+        <!-- Doctor 1: Dr. Jack Shephard -->
+        <div class="doctor-card">
+          <div class="doctor-header">
+            <div class="doctor-header-left">
+              <h2 class="doctor-name">Dr. Jack Shephard</h2>
+              <div class="doctor-actions">
+                <button class="btn-icon" aria-label="Duplicate Dr. Jack Shephard"><span class="material-icons" aria-hidden="true">content_copy</span></button>
+                <button class="btn-icon" aria-label="Add person to Dr. Jack Shephard"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="col-headers">
+            <div class="col-header">Status <span class="material-icons" aria-hidden="true">arrow_drop_down</span></div>
+            <div class="col-header">Caller details <span class="material-icons" aria-hidden="true">arrow_drop_down</span></div>
+            <div class="col-header">Participants</div>
+            <div class="col-header">Appointment Details</div>
+            <div class="col-header-actions">
+              <span class="material-icons" aria-hidden="true">comment</span>
+              <span class="material-icons" aria-hidden="true">edit</span>
+            </div>
+          </div>
+          <div class="caller-rows">
+            <!-- Row 1: LATE -->
+            <div class="caller-row" data-status="late">
+              <div class="caller-status">
+                <div class="status-bar status-bar--late"></div>
+                <div class="status-content status-content--late">
+                  <div class="status-label">LATE</div>
+                  <div class="status-timer">+8:34</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 10:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <button class="action-btn" aria-label="Comment"><span class="material-icons" aria-hidden="true">comment</span></button>
+                <button class="more-menu" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+              </div>
+            </div>
+            <!-- Row 2: WAITING -->
+            <div class="caller-row" data-status="waiting">
+              <div class="caller-status">
+                <div class="status-bar status-bar--waiting"></div>
+                <div class="status-content status-content--waiting">
+                  <div class="status-label">WAITING</div>
+                  <div class="status-timer">8:34</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 10:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="action-icons">
+                  <button class="action-btn" aria-label="Add person"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+                  <button class="action-btn" aria-label="Transfer"><span class="material-icons" aria-hidden="true">import_export</span></button>
+                  <button class="action-btn" aria-label="Comment"><span class="material-icons" aria-hidden="true">comment</span></button>
+                </div>
+                <button class="btn-primary">JOIN</button>
+                <button class="more-menu" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+              </div>
+            </div>
+            <!-- Row 3: WAITING -->
+            <div class="caller-row" data-status="waiting">
+              <div class="caller-status">
+                <div class="status-bar status-bar--waiting"></div>
+                <div class="status-content status-content--waiting">
+                  <div class="status-label">WAITING</div>
+                  <div class="status-timer">8:34</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 11:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="action-icons">
+                  <button class="action-btn" aria-label="Add person"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+                  <button class="action-btn" aria-label="Transfer"><span class="material-icons" aria-hidden="true">import_export</span></button>
+                  <button class="action-btn" aria-label="Comment"><span class="material-icons" aria-hidden="true">comment</span></button>
+                </div>
+                <button class="btn-primary">JOIN</button>
+                <button class="more-menu" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+              </div>
+            </div>
+            <!-- Row 4: SCHEDULED -->
+            <div class="caller-row" data-status="sched">
+              <div class="caller-status">
+                <div class="status-bar status-bar--sched"></div>
+                <div class="status-content status-content--sched">
+                  <div class="status-label status-label--light">SCHEDULED</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 17:35 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="kebab-wrapper">
+                  <button class="more-menu kebab-toggle" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+                  <div class="kebab-dropdown">
+                    <button class="kebab-dropdown-item"><span class="material-icons">edit</span> Edit details</button>
+                    <button class="kebab-dropdown-item"><span class="material-icons">cancel</span> Cancel appointment</button>
+                    <button class="kebab-dropdown-item kebab-edit-runsheet"><span class="material-icons">assignment</span> Edit run-sheet</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="empty-state">
+              <div class="empty-state-illustration"><img src="empty-state.svg" alt="" width="239" height="116"></div>
+              <div class="empty-state-title"></div>
+              <div class="empty-state-description"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor 2: Dr. Doogie Howser -->
+        <div class="doctor-card">
+          <div class="doctor-header">
+            <div class="doctor-header-left">
+              <h2 class="doctor-name">Dr. Doogie Howser</h2>
+              <div class="doctor-actions">
+                <button class="btn-icon" aria-label="Duplicate Dr. Doogie Howser"><span class="material-icons" aria-hidden="true">content_copy</span></button>
+                <button class="btn-icon" aria-label="Add person to Dr. Doogie Howser"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="col-headers">
+            <div class="col-header">Status <span class="material-icons" aria-hidden="true">arrow_drop_down</span></div>
+            <div class="col-header">Caller details <span class="material-icons" aria-hidden="true">arrow_drop_down</span></div>
+            <div class="col-header">Participants</div>
+            <div class="col-header">Appointment Details</div>
+            <div class="col-header-actions">
+              <span class="material-icons" aria-hidden="true">comment</span>
+              <span class="material-icons" aria-hidden="true">edit</span>
+            </div>
+          </div>
+          <div class="caller-rows">
+            <!-- Row 5: UPCOMING -->
+            <div class="caller-row" data-status="upcoming">
+              <div class="caller-status">
+                <div class="status-bar status-bar--upcoming"></div>
+                <div class="status-content status-content--upcoming">
+                  <div class="status-label status-label--dark">UPCOMING</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 10:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="kebab-wrapper">
+                  <button class="more-menu kebab-toggle" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+                  <div class="kebab-dropdown">
+                    <button class="kebab-dropdown-item"><span class="material-icons">edit</span> Edit details</button>
+                    <button class="kebab-dropdown-item"><span class="material-icons">cancel</span> Cancel appointment</button>
+                    <button class="kebab-dropdown-item kebab-edit-runsheet"><span class="material-icons">assignment</span> Edit run-sheet</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Row 6: WAITING -->
+            <div class="caller-row" data-status="waiting">
+              <div class="caller-status">
+                <div class="status-bar status-bar--waiting"></div>
+                <div class="status-content status-content--waiting">
+                  <div class="status-label">WAITING</div>
+                  <div class="status-timer">8:34</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 10:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="action-icons">
+                  <button class="action-btn" aria-label="Add person"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+                  <button class="action-btn" aria-label="Transfer"><span class="material-icons" aria-hidden="true">import_export</span></button>
+                  <button class="action-btn" aria-label="Comment"><span class="material-icons" aria-hidden="true">comment</span></button>
+                </div>
+                <button class="btn-primary">JOIN</button>
+                <button class="more-menu" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+              </div>
+            </div>
+            <!-- Row 7: WAITING -->
+            <div class="caller-row" data-status="waiting">
+              <div class="caller-status">
+                <div class="status-bar status-bar--waiting"></div>
+                <div class="status-content status-content--waiting">
+                  <div class="status-label">WAITING</div>
+                  <div class="status-timer">8:34</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 10:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="action-icons">
+                  <button class="action-btn" aria-label="Add person"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+                  <button class="action-btn" aria-label="Transfer"><span class="material-icons" aria-hidden="true">import_export</span></button>
+                  <button class="action-btn" aria-label="Comment"><span class="material-icons" aria-hidden="true">comment</span></button>
+                </div>
+                <button class="btn-primary">JOIN</button>
+                <button class="more-menu" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+              </div>
+            </div>
+            <!-- Row 8: SCHEDULED -->
+            <div class="caller-row" data-status="sched">
+              <div class="caller-status">
+                <div class="status-bar status-bar--sched"></div>
+                <div class="status-content status-content--sched">
+                  <div class="status-label status-label--light">SCHEDULED</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 16:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="kebab-wrapper">
+                  <button class="more-menu kebab-toggle" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+                  <div class="kebab-dropdown">
+                    <button class="kebab-dropdown-item"><span class="material-icons">edit</span> Edit details</button>
+                    <button class="kebab-dropdown-item"><span class="material-icons">cancel</span> Cancel appointment</button>
+                    <button class="kebab-dropdown-item kebab-edit-runsheet"><span class="material-icons">assignment</span> Edit run-sheet</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="empty-state">
+              <div class="empty-state-illustration"><img src="empty-state.svg" alt="" width="239" height="116"></div>
+              <div class="empty-state-title"></div>
+              <div class="empty-state-description"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor 3: Dr. Michaela Quinn -->
+        <div class="doctor-card doctor-card--bordered">
+          <div class="doctor-header">
+            <div class="doctor-header-left">
+              <h2 class="doctor-name">Dr. Michaela Quinn</h2>
+              <div class="doctor-actions">
+                <button class="btn-icon" aria-label="Duplicate Dr. Michaela Quinn"><span class="material-icons" aria-hidden="true">content_copy</span></button>
+                <button class="btn-icon" aria-label="Add person to Dr. Michaela Quinn"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="col-headers">
+            <div class="col-header">Status <span class="material-icons" aria-hidden="true">arrow_drop_down</span></div>
+            <div class="col-header">Caller details <span class="material-icons" aria-hidden="true">arrow_drop_down</span></div>
+            <div class="col-header">Participants</div>
+            <div class="col-header">Appointment Details</div>
+            <div class="col-header-actions">
+              <span class="material-icons" aria-hidden="true">comment</span>
+              <span class="material-icons" aria-hidden="true">edit</span>
+            </div>
+          </div>
+          <div class="caller-rows">
+            <!-- Row 9: WAITING -->
+            <div class="caller-row" data-status="waiting">
+              <div class="caller-status">
+                <div class="status-bar status-bar--waiting"></div>
+                <div class="status-content status-content--waiting">
+                  <div class="status-label">WAITING</div>
+                  <div class="status-timer">8:34</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 10:25 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="action-icons">
+                  <button class="action-btn" aria-label="Add person"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+                  <button class="action-btn" aria-label="Transfer"><span class="material-icons" aria-hidden="true">import_export</span></button>
+                  <button class="action-btn" aria-label="Comment"><span class="material-icons" aria-hidden="true">comment</span></button>
+                </div>
+                <button class="btn-primary">JOIN</button>
+                <button class="more-menu" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+              </div>
+            </div>
+            <!-- Row 10: WAITING -->
+            <div class="caller-row" data-status="waiting">
+              <div class="caller-status">
+                <div class="status-bar status-bar--waiting"></div>
+                <div class="status-content status-content--waiting">
+                  <div class="status-label">WAITING</div>
+                  <div class="status-timer">8:34</div>
+                </div>
+              </div>
+              <div class="caller-details">
+                <div class="caller-name">Caller</div>
+                <div class="caller-phone">+61 0 413 785 901</div>
+              </div>
+              <div class="caller-participants">
+                <span class="participant-count">1</span>
+                <div class="participant-divider"></div>
+                <span class="material-icons" aria-hidden="true">videocam</span>
+              </div>
+              <div class="caller-appointment">
+                <span class="appointment-text">29 June 2026 - 11:00 am</span>
+              </div>
+              <div class="caller-actions">
+                <div class="action-icons">
+                  <button class="action-btn" aria-label="Add person"><span class="material-icons" aria-hidden="true">person_add_alt_1</span></button>
+                  <button class="action-btn" aria-label="Transfer"><span class="material-icons" aria-hidden="true">import_export</span></button>
+                  <button class="action-btn" aria-label="Comment"><span class="material-icons" aria-hidden="true">comment</span></button>
+                </div>
+                <button class="btn-primary">JOIN</button>
+                <button class="more-menu" aria-label="More options"><span class="material-icons" aria-hidden="true">more_horiz</span></button>
+              </div>
+            </div>
+            <div class="empty-state">
+              <div class="empty-state-illustration"><img src="empty-state.svg" alt="" width="239" height="116"></div>
+              <div class="empty-state-title"></div>
+              <div class="empty-state-description"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Phone Call Log -->
+      <div class="tab-content" id="tab-phonelog" role="tabpanel" aria-label="Phone call log">
+        <div class="phone-log-placeholder">
+          <span class="material-icons" style="font-size:48px;display:block;margin-bottom:12px;" aria-hidden="true">call</span>
+          Phone call log will appear here
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ── Task Manager Drawer ──────────────────────────────────────────── -->
+  <div class="drawer-overlay" id="drawerOverlay">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="drawer" id="taskDrawer">
+      <div class="drawer-header">
+        <span class="drawer-header-title">Task manager</span>
+        <button class="drawer-close" aria-label="Close drawer"><span class="material-icons">close</span></button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-subtitle">Let's knock something off your list</div>
+
+        <!-- Process payments section -->
+        <div class="drawer-section">
+          <div class="drawer-section-label">
+            <div class="drawer-section-dot drawer-section-dot--orange"></div>
+            <span class="drawer-section-name">Process payments</span>
+          </div>
+          <div class="drawer-task-card">
+            <div class="drawer-task-name">James Ford</div>
+            <div class="drawer-task-amount-row">
+              <span class="drawer-task-amount-label">Amount</span>
+              <span class="drawer-task-amount-value">$120</span>
+            </div>
+            <button class="drawer-task-btn">PROCESS PAYMENT</button>
+          </div>
+          <div class="drawer-task-card">
+            <div class="drawer-task-name">Desmond Hume</div>
+            <div class="drawer-task-amount-row">
+              <span class="drawer-task-amount-label">Amount</span>
+              <span class="drawer-task-amount-value">$90</span>
+            </div>
+            <button class="drawer-task-btn">PROCESS PAYMENT</button>
+          </div>
+          <div class="drawer-task-card">
+            <div class="drawer-task-name">Benjamin Linus</div>
+            <div class="drawer-task-amount-row">
+              <span class="drawer-task-amount-label">Amount</span>
+              <span class="drawer-task-amount-value">$20</span>
+            </div>
+            <button class="drawer-task-btn">PROCESS PAYMENT</button>
+          </div>
+        </div>
+
+        <!-- Set Follow up section -->
+        <div class="drawer-section">
+          <div class="drawer-section-label">
+            <div class="drawer-section-dot drawer-section-dot--blue"></div>
+            <span class="drawer-section-name">Set Follow up</span>
+          </div>
+          <div class="drawer-task-card">
+            <div class="drawer-task-name">Ted Lapidus</div>
+            <button class="drawer-task-btn">SET APPOINTMENT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Run-Sheet Modal ──────────────────────────────────────────────── -->
+  <div class="rs-overlay" id="rsOverlay">
+    <div class="rs-modal" role="dialog" aria-modal="true" aria-label="Run sheet preparation">
+
+      <!-- ============================================================
+           STEP 1 — RUN SHEET PREPARATION
+           ============================================================ -->
+      <div class="rs-step is-active" data-step="1">
+        <div class="rs-header">
+          <span class="rs-header-title">RUN SHEET PREPARATION</span>
+          <button class="rs-close" aria-label="Close modal"><span class="material-icons">close</span></button>
+        </div>
+        <div class="rs-body">
+          <div class="rs-stepper">
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--active">1</div>
+              <span class="rs-stepper-label rs-stepper-label--active">Prepare</span>
+            </div>
+            <div class="rs-stepper-line"></div>
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--inactive">2</div>
+              <span class="rs-stepper-label rs-stepper-label--inactive">Appointments</span>
+            </div>
+          </div>
+
+          <div class="rs-date-label">Date</div>
+          <div class="rs-date-row">
+            <button class="rs-date-pill rs-date-pill--active" data-date="today">TODAY</button>
+            <button class="rs-date-pill rs-date-pill--inactive" data-date="tomorrow">TOMORROW</button>
+          </div>
+          <input type="date" class="rs-date-input" value="1982-06-29">
+        </div>
+        <div class="rs-footer">
+          <div class="rs-footer-spacer"></div>
+          <button class="rs-btn-text rs-cancel-btn">CANCEL</button>
+          <button class="rs-btn-filled rs-next-btn">NEXT</button>
+        </div>
+      </div>
+
+
+
+      <!-- ============================================================
+           MANUAL STEP 2 — Select Clinicians & Appointments (combined)
+           ============================================================ -->
+      <div class="rs-step" data-step="manual-2">
+        <div class="rs-header">
+          <span class="rs-header-title">APPOINTMENT PREPARATION</span>
+          <button class="rs-close" aria-label="Close modal"><span class="material-icons">close</span></button>
+        </div>
+        <div class="rs-body">
+          <!-- Stepper -->
+          <div class="rs-stepper">
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--completed">
+                <span class="material-icons" style="font-size:18px;color:#fff;">check</span>
+              </div>
+              <span class="rs-stepper-label rs-stepper-label--active">Prepare</span>
+            </div>
+            <div class="rs-stepper-line"></div>
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--active">2</div>
+              <span class="rs-stepper-label rs-stepper-label--active">Appointments</span>
+            </div>
+          </div>
+
+          <!-- Combined clinician cards with inline appointments -->
+          <div class="rs-appt-cards">
+            <!-- Dr. Jack Sheppard -->
+            <div class="rs-appt-card" data-clinician="clin1">
+              <div class="rs-appt-card-header">
+                <input type="checkbox" class="rs-clinician-check" data-clinician="clin1">
+                <span class="rs-appt-card-name">Dr. Jack Sheppard</span>
+              </div>
+              <div class="rs-appt-card-body">
+                <table class="rs-appt-table">
+                  <thead>
+                    <tr>
+                      <th class="col-mobile">Mobile number</th>
+                      <th class="col-time">Time</th>
+                      <th class="col-del"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button class="rs-add-patient"><span class="material-icons">add</span> ADD PATIENT</button>
+              </div>
+            </div>
+
+            <!-- Dr. Doogie Howser -->
+            <div class="rs-appt-card" data-clinician="clin2">
+              <div class="rs-appt-card-header">
+                <input type="checkbox" class="rs-clinician-check" data-clinician="clin2">
+                <span class="rs-appt-card-name">Dr. Doogie Howser</span>
+              </div>
+              <div class="rs-appt-card-body">
+                <table class="rs-appt-table">
+                  <thead>
+                    <tr>
+                      <th class="col-mobile">Mobile number</th>
+                      <th class="col-time">Time</th>
+                      <th class="col-del"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button class="rs-add-patient"><span class="material-icons">add</span> ADD PATIENT</button>
+              </div>
+            </div>
+
+            <!-- Dr. Michaela Quinn -->
+            <div class="rs-appt-card" data-clinician="clin3">
+              <div class="rs-appt-card-header">
+                <input type="checkbox" class="rs-clinician-check" data-clinician="clin3">
+                <span class="rs-appt-card-name">Dr. Michaela Quinn</span>
+              </div>
+              <div class="rs-appt-card-body">
+                <table class="rs-appt-table">
+                  <thead>
+                    <tr>
+                      <th class="col-mobile">Mobile number</th>
+                      <th class="col-time">Time</th>
+                      <th class="col-del"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="rs-appt-phone-group">
+                          <div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div>
+                          <input type="text" class="rs-appt-phone-input" value="413 785 901">
+                        </div>
+                      </td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button class="rs-add-patient"><span class="material-icons">add</span> ADD PATIENT</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rs-footer">
+          <div class="rs-footer-spacer"></div>
+          <button class="rs-btn-outline rs-back-btn" data-back="1">BACK</button>
+          <button class="rs-btn-filled rs-save-btn" data-next="manual-4">SAVE APPOINTMENTS</button>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           MANUAL STEP 4 — Confirmation
+           ============================================================ -->
+      <div class="rs-step" data-step="manual-4">
+        <div class="rs-header rs-header--noborder">
+          <span class="rs-header-title"></span>
+          <button class="rs-close" aria-label="Close modal"><span class="material-icons">close</span></button>
+        </div>
+        <div class="rs-body" style="padding: 0;">
+          <div class="rs-confirm-content">
+            <div class="rs-confirm-check"><span class="material-icons">check</span></div>
+            <div class="rs-confirm-title">9 activities added.</div>
+            <div class="rs-confirm-desc">The status box will update throughout the day to show arrivals, delays, and required actions.</div>
+            <div class="rs-warning-alert">
+              <span class="material-icons">warning</span>
+              <div class="rs-warning-alert-text"><strong>WarnRunsheet SMS reminders are automatically scheduled</strong> to be sent prior to the activity start time. If the activity start time is updated, SMS reminders will automatically adjust to match the new schedule.</div>
+            </div>
+            <div class="rs-status-preview">
+              <div class="rs-preview-card rs-preview-card--late">
+                LATE
+                <span class="rs-preview-time">+8:34</span>
+              </div>
+              <div class="rs-preview-card rs-preview-card--upcoming">
+                UPCOMING
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rs-footer rs-footer--center">
+          <button class="rs-btn-filled rs-gotit-btn">GOT IT</button>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           EDIT STEP 1 — Edit Run Sheet Preparation
+           ============================================================ -->
+      <div class="rs-step" data-step="edit-1">
+        <div class="rs-header">
+          <span class="rs-header-title">EDIT RUN SHEET PREPARATION</span>
+          <button class="rs-close" aria-label="Close modal"><span class="material-icons">close</span></button>
+        </div>
+        <div class="rs-body">
+          <div class="rs-stepper">
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--active">1</div>
+              <span class="rs-stepper-label rs-stepper-label--active">Prepare</span>
+            </div>
+            <div class="rs-stepper-line"></div>
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--inactive">2</div>
+              <span class="rs-stepper-label rs-stepper-label--inactive">Appointments</span>
+            </div>
+          </div>
+
+          <div class="rs-date-label">Date</div>
+          <div class="rs-date-row">
+            <button class="rs-date-pill rs-date-pill--active" data-date="today">TODAY</button>
+            <button class="rs-date-pill rs-date-pill--inactive" data-date="tomorrow">TOMORROW</button>
+          </div>
+          <input type="date" class="rs-date-input" value="1982-06-29">
+        </div>
+        <div class="rs-footer">
+          <div class="rs-footer-spacer"></div>
+          <button class="rs-btn-text rs-cancel-btn">CANCEL</button>
+          <button class="rs-btn-filled rs-save-btn" data-next="edit-2">NEXT</button>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           EDIT STEP 2 — Edit Appointment Preparation (combined)
+           ============================================================ -->
+      <div class="rs-step" data-step="edit-2">
+        <div class="rs-header">
+          <span class="rs-header-title">EDIT APPOINTMENT PREPARATION</span>
+          <button class="rs-close" aria-label="Close modal"><span class="material-icons">close</span></button>
+        </div>
+        <div class="rs-body">
+          <div class="rs-stepper">
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--completed">
+                <span class="material-icons" style="font-size:18px;color:#fff;">check</span>
+              </div>
+              <span class="rs-stepper-label rs-stepper-label--active">Prepare</span>
+            </div>
+            <div class="rs-stepper-line"></div>
+            <div class="rs-stepper-item">
+              <div class="rs-stepper-circle rs-stepper-circle--active">2</div>
+              <span class="rs-stepper-label rs-stepper-label--active">Appointments</span>
+            </div>
+          </div>
+
+          <div class="rs-appt-cards">
+            <div class="rs-appt-card is-expanded" data-clinician="edit-clin1">
+              <div class="rs-appt-card-header">
+                <input type="checkbox" class="rs-clinician-check" data-clinician="edit-clin1" checked>
+                <span class="rs-appt-card-name">Dr. Jack Sheppard</span>
+              </div>
+              <div class="rs-appt-card-body">
+                <table class="rs-appt-table">
+                  <thead>
+                    <tr>
+                      <th class="col-mobile">Mobile number</th>
+                      <th class="col-time">Time</th>
+                      <th class="col-del"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button class="rs-add-patient"><span class="material-icons">add</span> ADD PATIENT</button>
+              </div>
+            </div>
+
+            <div class="rs-appt-card is-expanded" data-clinician="edit-clin2">
+              <div class="rs-appt-card-header">
+                <input type="checkbox" class="rs-clinician-check" data-clinician="edit-clin2" checked>
+                <span class="rs-appt-card-name">Dr. Doogie Howser</span>
+              </div>
+              <div class="rs-appt-card-body">
+                <table class="rs-appt-table">
+                  <thead>
+                    <tr>
+                      <th class="col-mobile">Mobile number</th>
+                      <th class="col-time">Time</th>
+                      <th class="col-del"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button class="rs-add-patient"><span class="material-icons">add</span> ADD PATIENT</button>
+              </div>
+            </div>
+
+            <div class="rs-appt-card is-expanded" data-clinician="edit-clin3">
+              <div class="rs-appt-card-header">
+                <input type="checkbox" class="rs-clinician-check" data-clinician="edit-clin3" checked>
+                <span class="rs-appt-card-name">Dr. Michaela Quinn</span>
+              </div>
+              <div class="rs-appt-card-body">
+                <table class="rs-appt-table">
+                  <thead>
+                    <tr>
+                      <th class="col-mobile">Mobile number</th>
+                      <th class="col-time">Time</th>
+                      <th class="col-del"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                    <tr>
+                      <td><div class="rs-appt-phone-group"><div class="rs-appt-phone-prefix"><span class="flag-icon">🇦🇺</span> +61</div><input type="text" class="rs-appt-phone-input" value="413 785 901"></div></td>
+                      <td><select class="rs-appt-time-select"><option>00:30</option></select></td>
+                      <td><button class="rs-appt-del-btn"><span class="material-icons">delete</span></button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <button class="rs-add-patient"><span class="material-icons">add</span> ADD PATIENT</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rs-footer">
+          <div class="rs-footer-spacer"></div>
+          <button class="rs-btn-outline rs-back-btn" data-back="edit-1">BACK</button>
+          <button class="rs-btn-filled rs-save-btn" data-next="edit-3">SAVE APPOINTMENTS</button>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           EDIT STEP 3 — Confirmation
+           ============================================================ -->
+      <div class="rs-step" data-step="edit-3">
+        <div class="rs-header rs-header--noborder">
+          <span class="rs-header-title"></span>
+          <button class="rs-close" aria-label="Close modal"><span class="material-icons">close</span></button>
+        </div>
+        <div class="rs-body" style="padding: 0;">
+          <div class="rs-confirm-content">
+            <div class="rs-confirm-check"><span class="material-icons">check</span></div>
+            <div class="rs-confirm-title">2 activities updated.</div>
+            <div class="rs-confirm-desc">The status box will update throughout the day to show arrivals, delays, and required actions.</div>
+            <div class="rs-warning-alert">
+              <span class="material-icons">warning</span>
+              <div class="rs-warning-alert-text"><strong>WarnRunsheet SMS reminders are automatically scheduled</strong> to be sent prior to the activity start time. If the activity start time is updated, SMS reminders will automatically adjust to match the new schedule.</div>
+            </div>
+            <div class="rs-status-preview">
+              <div class="rs-preview-card rs-preview-card--late">
+                LATE
+                <span class="rs-preview-time">+8:34</span>
+              </div>
+              <div class="rs-preview-card rs-preview-card--upcoming">
+                UPCOMING
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rs-footer rs-footer--center">
+          <button class="rs-btn-filled rs-gotit-btn">GOT IT</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Stat card multi-select filtering
+    const allCard = document.querySelector('.stat-card[data-filter="all"]');
+    const statusCards = document.querySelectorAll('.stat-card:not([data-filter="all"])');
+    const allCards = document.querySelectorAll('.stat-card');
+
+    function selectAll() {
+      allCards.forEach(c => {
+        c.classList.add('is-selected');
+        c.setAttribute('aria-pressed', 'true');
+      });
+    }
+
+    function syncAllCard() {
+      const allStatusSelected = [...statusCards].every(c => c.classList.contains('is-selected'));
+      const noneSelected = [...statusCards].every(c => !c.classList.contains('is-selected'));
+      if (allStatusSelected || noneSelected) {
+        selectAll();
+      } else {
+        allCard.classList.remove('is-selected');
+        allCard.setAttribute('aria-pressed', 'false');
+      }
+    }
+
+    const filterLabels = {
+      waiting: 'Waiting',
+      late: 'Late',
+      hold: 'On Hold',
+      seen: 'Being Seen',
+      sched: 'Scheduled',
+      upcoming: 'Upcoming'
+    };
+
+    function filterCallerRows() {
+      const activeFilters = [...statusCards]
+        .filter(c => c.classList.contains('is-selected'))
+        .map(c => c.dataset.filter);
+      const showAll = allCard.classList.contains('is-selected') || activeFilters.length === 0;
+
+      document.querySelectorAll('.caller-row').forEach(row => {
+        row.style.display = showAll || activeFilters.includes(row.dataset.status) ? '' : 'none';
+      });
+
+      // Build the filter name for empty state text
+      const filterName = activeFilters.length === 1 ? filterLabels[activeFilters[0]] || '' : '';
+
+      document.querySelectorAll('.doctor-card').forEach(card => {
+        const visibleRows = card.querySelectorAll('.caller-row:not([style*="display: none"])');
+        const emptyState = card.querySelector('.empty-state');
+        card.style.display = '';
+
+        if (visibleRows.length === 0 && !showAll && emptyState) {
+          emptyState.classList.add('is-visible');
+          emptyState.querySelector('.empty-state-title').textContent =
+            'There are no patients ' + filterName;
+          emptyState.querySelector('.empty-state-description').textContent =
+            'There are currently no patients ' + filterName + ' in the Waiting Area.';
+        } else if (emptyState) {
+          emptyState.classList.remove('is-visible');
+        }
+      });
+    }
+
+    // "All Callers" card — toggles everything on
+    allCard.addEventListener('click', () => {
+      selectAll();
+      filterCallerRows();
+    });
+
+    // Individual status cards — toggle on/off
+    statusCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const wasSelected = card.classList.contains('is-selected');
+        // If "All" is currently active, deselect everything first then select only this one
+        if (allCard.classList.contains('is-selected')) {
+          statusCards.forEach(c => {
+            c.classList.remove('is-selected');
+            c.setAttribute('aria-pressed', 'false');
+          });
+          card.classList.add('is-selected');
+          card.setAttribute('aria-pressed', 'true');
+          allCard.classList.remove('is-selected');
+          allCard.setAttribute('aria-pressed', 'false');
+        } else {
+          card.classList.toggle('is-selected');
+          card.setAttribute('aria-pressed', card.classList.contains('is-selected') ? 'true' : 'false');
+          syncAllCard();
+        }
+        filterCallerRows();
+      });
+    });
+
+    // Keyboard support for all stat cards
+    allCards.forEach(card => {
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.click();
+        }
+      });
+    });
+
+    // ── Run-Sheet Modal Logic ───────────────────────────────────────────
+    (function() {
+      const overlay = document.getElementById('rsOverlay');
+      const modal = overlay.querySelector('.rs-modal');
+
+      // Helper: show a specific step
+      function showStep(stepId) {
+        overlay.querySelectorAll('.rs-step').forEach(s => s.classList.remove('is-active'));
+        const target = overlay.querySelector('[data-step="' + stepId + '"]');
+        if (target) target.classList.add('is-active');
+      }
+
+      // Open modal
+      function openModal() {
+        overlay.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        showStep('1');
+      }
+
+      // Close modal
+      function closeModal() {
+        overlay.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      // Open edit modal (from kebab menu)
+      function openEditModal() {
+        overlay.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        showStep('edit-1');
+      }
+
+      // Wire kebab "Edit run-sheet" buttons
+      document.querySelectorAll('.kebab-edit-runsheet').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.kebab-dropdown.is-open').forEach(d => d.classList.remove('is-open'));
+          openEditModal();
+        });
+      });
+
+      // Trigger: PREPARE RUN-SHEET tag
+      document.querySelectorAll('.task-tag').forEach(tag => {
+        if (tag.textContent.trim() === 'PREPARE RUN-SHEET') {
+          tag.addEventListener('click', openModal);
+        }
+      });
+
+      // Backdrop click closes
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+      });
+
+      // All close buttons
+      overlay.querySelectorAll('.rs-close').forEach(btn => {
+        btn.addEventListener('click', closeModal);
+      });
+
+      // All cancel buttons
+      overlay.querySelectorAll('.rs-cancel-btn').forEach(btn => {
+        btn.addEventListener('click', closeModal);
+      });
+
+      // All "Got it" buttons — close modal and mark run-sheet as done
+      overlay.querySelectorAll('.rs-gotit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeModal();
+          const tag = document.querySelector('.task-tag--teal');
+          if (tag) {
+            tag.textContent = "PREPARE TODAY\u2019S RUN-SHEET (\u2713)";
+            tag.classList.add('task-tag--done');
+          }
+        });
+      });
+
+      // Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeModal();
+      });
+
+
+
+      // Date pill toggle
+      overlay.querySelectorAll('.rs-date-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          overlay.querySelectorAll('.rs-date-pill').forEach(p => {
+            p.classList.remove('rs-date-pill--active');
+            p.classList.add('rs-date-pill--inactive');
+          });
+          pill.classList.remove('rs-date-pill--inactive');
+          pill.classList.add('rs-date-pill--active');
+        });
+      });
+
+      // NEXT button from step 1
+      overlay.querySelector('.rs-next-btn').addEventListener('click', () => {
+        showStep('manual-2');
+      });
+
+      // BACK buttons
+      overlay.querySelectorAll('.rs-back-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          showStep(btn.dataset.back);
+        });
+      });
+
+      // SAVE / next-step buttons
+      overlay.querySelectorAll('.rs-save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          showStep(btn.dataset.next);
+        });
+      });
+
+      // Clinician checkbox toggles — checking expands the card, unchecking collapses it
+      overlay.querySelectorAll('.rs-clinician-check').forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+          const card = checkbox.closest('.rs-appt-card');
+          if (checkbox.checked) {
+            card.classList.add('is-expanded');
+          } else {
+            card.classList.remove('is-expanded');
+          }
+        });
+      });
+
+      // Accordion header click toggles expand (only for already-checked clinicians)
+      overlay.querySelectorAll('.rs-appt-card-header').forEach(header => {
+        header.addEventListener('click', (e) => {
+          if (e.target.tagName === 'INPUT') return;
+          const card = header.closest('.rs-appt-card');
+          const checkbox = card.querySelector('.rs-clinician-check');
+          if (checkbox && !checkbox.checked) {
+            // Clicking header also checks the box and expands
+            checkbox.checked = true;
+            card.classList.add('is-expanded');
+          } else if (checkbox && checkbox.checked) {
+            card.classList.toggle('is-expanded');
+          }
+        });
+      });
+    })();
+
+    // ── Task Manager Drawer Logic ──────────────────────────────────────
+    (function() {
+      const drawerOverlay = document.getElementById('drawerOverlay');
+      const drawer = document.getElementById('taskDrawer');
+
+      function openDrawer() {
+        drawerOverlay.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDrawer() {
+        drawerOverlay.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      // Open from task tags
+      document.querySelectorAll('.task-tag').forEach(tag => {
+        const text = tag.textContent.trim();
+        if (text === 'PROCESS PAYMENTS 3' || text === 'SET FOLLOW UP') {
+          tag.addEventListener('click', openDrawer);
+        }
+      });
+
+      // Close button
+      drawerOverlay.querySelector('.drawer-close').addEventListener('click', closeDrawer);
+
+      // Backdrop click closes
+      document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+      // Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawerOverlay.classList.contains('is-open')) closeDrawer();
+      });
+    })();
+
+    // ── Kebab Dropdown Logic ─────────────────────────────────────────
+    (function() {
+      document.querySelectorAll('.kebab-toggle').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dropdown = btn.parentElement.querySelector('.kebab-dropdown');
+          const wasOpen = dropdown.classList.contains('is-open');
+          // Close all open dropdowns first
+          document.querySelectorAll('.kebab-dropdown.is-open').forEach(d => d.classList.remove('is-open'));
+          if (!wasOpen) dropdown.classList.add('is-open');
+        });
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.kebab-dropdown.is-open').forEach(d => d.classList.remove('is-open'));
+      });
+    })();
+
+    // ── Live Timer Simulation ────────────────────────────────────────
+    (function() {
+      const timers = document.querySelectorAll('.status-timer');
+      const timerData = [];
+
+      timers.forEach(el => {
+        const text = el.textContent.trim();
+        const hasPlus = text.startsWith('+');
+        const clean = text.replace('+', '');
+        const parts = clean.split(':');
+        const mins = parseInt(parts[0], 10) || 0;
+        const secs = parseInt(parts[1], 10) || 0;
+        timerData.push({
+          el: el,
+          totalSeconds: mins * 60 + secs,
+          hasPlus: hasPlus
+        });
+      });
+
+      setInterval(() => {
+        timerData.forEach(t => {
+          t.totalSeconds++;
+          const m = Math.floor(t.totalSeconds / 60);
+          const s = t.totalSeconds % 60;
+          const formatted = m + ':' + String(s).padStart(2, '0');
+          t.el.textContent = t.hasPlus ? '+' + formatted : formatted;
+        });
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
