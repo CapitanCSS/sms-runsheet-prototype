@@ -2373,7 +2373,7 @@
         <div class="drawer-subtitle">Let's knock something off your list</div>
 
         <!-- Process payments section -->
-        <div class="drawer-section">
+        <div class="drawer-section" data-section="payments">
           <div class="drawer-section-label">
             <div class="drawer-section-dot drawer-section-dot--orange"></div>
             <span class="drawer-section-name">Process payments</span>
@@ -2405,7 +2405,7 @@
         </div>
 
         <!-- Set Follow up section -->
-        <div class="drawer-section">
+        <div class="drawer-section" data-section="followup">
           <div class="drawer-section-label">
             <div class="drawer-section-dot drawer-section-dot--blue"></div>
             <span class="drawer-section-name">Set Follow up</span>
@@ -3117,7 +3117,21 @@
       const drawerOverlay = document.getElementById('drawerOverlay');
       const drawer = document.getElementById('taskDrawer');
 
-      function openDrawer() {
+      const drawerBody = drawer.querySelector('.drawer-body');
+      const sections = drawer.querySelectorAll('.drawer-section');
+
+      function openDrawer(firstSection) {
+        // Reorder sections so the clicked one appears first
+        if (firstSection) {
+          sections.forEach(s => {
+            if (s.dataset.section === firstSection) {
+              drawerBody.prepend(s);
+            }
+          });
+          // Move subtitle back to top
+          const subtitle = drawerBody.querySelector('.drawer-subtitle');
+          if (subtitle) drawerBody.prepend(subtitle);
+        }
         drawerOverlay.classList.add('is-open');
         document.body.style.overflow = 'hidden';
       }
@@ -3130,8 +3144,10 @@
       // Open from task tags
       document.querySelectorAll('.task-tag').forEach(tag => {
         const text = tag.textContent.trim();
-        if (text === 'PROCESS PAYMENTS 3' || text === 'SET FOLLOW UP') {
-          tag.addEventListener('click', openDrawer);
+        if (text === 'PROCESS PAYMENTS 3') {
+          tag.addEventListener('click', () => openDrawer('payments'));
+        } else if (text === 'SET FOLLOW UP') {
+          tag.addEventListener('click', () => openDrawer('followup'));
         }
       });
 
